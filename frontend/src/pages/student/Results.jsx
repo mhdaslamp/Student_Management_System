@@ -1,12 +1,10 @@
 import { useState, useEffect } from 'react';
 import axios from '../../api/axios';
-import { ChevronLeft, Trophy } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import StudentLayout from './StudentLayout';
 
 const StudentResults = () => {
     const [results, setResults] = useState([]);
     const [selectedResult, setSelectedResult] = useState(null);
-    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchResults = async () => {
@@ -25,18 +23,12 @@ const StudentResults = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20 p-6">
-            <div className="flex items-center mb-8">
-                <button onClick={() => navigate(-1)} className="mr-4 p-2 bg-white rounded-full text-gray-600 shadow-sm hover:bg-gray-100 transition-colors">
-                    <ChevronLeft className="h-6 w-6" />
-                </button>
-                <h1 className="text-3xl font-bold text-gray-900">University Results</h1>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+        <StudentLayout title="KTU Results">
+            <div className="grid grid-cols-8 gap-1.5 sm:gap-2 max-w-xl">
                 {semesters.map((sem) => {
                     const result = getResultForSemester(sem);
                     const isPublished = !!result;
+                    const isSelected = isPublished && selectedResult?._id === result._id;
 
                     return (
                         <button
@@ -44,25 +36,24 @@ const StudentResults = () => {
                             onClick={() => isPublished && setSelectedResult(result)}
                             disabled={!isPublished}
                             className={`
-                                relative p-4 rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-300
-                                ${isPublished
-                                    ? 'bg-white shadow-sm shadow-violet-100 border border-transparent hover:border-violet-500 hover:shadow-md cursor-pointer group'
-                                    : 'bg-gray-50 border border-gray-200 cursor-not-allowed opacity-60'}
+                                relative aspect-square min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200 border
+                                ${isSelected
+                                    ? 'bg-black border-black text-white cursor-pointer'
+                                    : isPublished
+                                        ? 'bg-white border-[#d0d3d9] hover:border-black cursor-pointer group'
+                                        : 'bg-gray-50 border-gray-200 cursor-not-allowed opacity-60'}
                             `}
                         >
-                            <div className={`
-                                h-10 w-10 rounded-lg flex items-center justify-center text-sm font-bold mb-1
-                                ${isPublished ? 'bg-violet-100 text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-colors' : 'bg-gray-200 text-gray-400'}
-                            `}>
+                            <span className={`text-sm font-bold ${isSelected ? 'text-white' : isPublished ? 'text-black' : 'text-gray-400'}`}>
                                 {sem}
-                            </div>
-                            <span className={`text-xs font-bold ${isPublished ? 'text-gray-900' : 'text-gray-400'}`}>
+                            </span>
+                            <span className={`text-[10px] font-semibold ${isSelected ? 'text-gray-300' : isPublished ? 'text-gray-500' : 'text-gray-400'}`}>
                                 {isPublished ? 'View' : 'N/A'}
                             </span>
 
                             {/* Status Indicator */}
                             {isPublished && (
-                                <div className="absolute top-2 right-2 h-2 w-2 bg-green-500 rounded-full shadow-sm"></div>
+                                <div className={`absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-green-400' : 'bg-green-500'}`}></div>
                             )}
                         </button>
                     );
@@ -71,46 +62,48 @@ const StudentResults = () => {
 
             {/* Result Details Section */}
             {selectedResult && (
-                <div className="mt-8 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
+                <div className="mt-8 bg-white rounded-xl border border-[#d0d3d9] overflow-hidden">
                     {/* Header */}
-                    <div className="bg-violet-600 p-8 text-white">
+                    <div className="bg-black p-6 md:p-8 text-white">
                         <div className="flex justify-between items-start">
                             <div>
-                                <h2 className="text-3xl font-bold">{selectedResult.title}</h2>
-                                <p className="text-violet-200 text-sm mt-1">Published on {new Date(selectedResult.date).toLocaleDateString()}</p>
+                                <h2 className="text-base sm:text-lg font-bold">{selectedResult.title}</h2>
+                                <p className="text-gray-300 text-xs mt-0.5">Published on {new Date(selectedResult.date).toLocaleDateString()}</p>
                             </div>
                             <button
                                 onClick={() => setSelectedResult(null)}
-                                className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-bold transition-colors"
+                                className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-[8px] text-sm font-semibold transition-colors"
                             >
                                 Close View
                             </button>
                         </div>
 
-                        <div className="mt-8 flex items-center gap-12">
+                        <div className="mt-6 flex items-center gap-12">
                             <div>
-                                <p className="text-5xl font-bold">{selectedResult.sgpa?.toFixed(2) || 'N/A'}</p>
-                                <p className="text-violet-200 text-sm font-bold uppercase tracking-wider mt-1">SGPA</p>
+                                <p className="text-4xl font-bold">{selectedResult.sgpa?.toFixed(2) || 'N/A'}</p>
+                                <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider mt-1">SGPA</p>
                             </div>
                             <div className="h-12 w-px bg-white/20"></div>
                             <div>
-                                <p className="text-4xl font-bold">{selectedResult.totalCredits || 0}</p>
-                                <p className="text-violet-200 text-sm font-bold uppercase tracking-wider mt-1">Total Credits</p>
+                                <p className="text-3xl font-bold">{selectedResult.totalCredits || 0}</p>
+                                <p className="text-gray-300 text-xs font-semibold uppercase tracking-wider mt-1">Total Credits</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Body */}
-                    <div className="p-8">
-                        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-6">Subject Breakdown</h3>
-                        <div className="space-y-4">
+                    <div className="p-6 sm:p-8">
+                        <div className="space-y-3">
                             <div className="grid grid-cols-12 gap-4 text-xs font-bold text-gray-400 pb-3 border-b border-gray-100">
-                                <div className="col-span-8 px-4">Subject Code</div>
+                                <div className="col-span-8 px-4">Subject</div>
                                 <div className="col-span-4 text-center">Grade</div>
                             </div>
                             {selectedResult.subjects.map((sub, sIdx) => (
                                 <div key={sIdx} className="grid grid-cols-12 gap-4 items-center py-3 hover:bg-gray-50 rounded-xl transition-colors">
-                                    <div className="col-span-8 px-4 font-semibold text-gray-700">{sub.subCode}</div>
+                                    <div className="col-span-8 px-4">
+                                        <p className="font-semibold text-gray-800 text-sm">{sub.name || sub.subCode}</p>
+                                        {sub.name && <p className="text-xs text-gray-400 font-medium">{sub.subCode}</p>}
+                                    </div>
                                     <div className="col-span-4 text-center">
                                         <span className={`
                                             inline-block w-12 py-1.5 rounded-lg text-xs font-bold
@@ -125,7 +118,7 @@ const StudentResults = () => {
                     </div>
                 </div>
             )}
-        </div >
+        </StudentLayout>
     );
 };
 

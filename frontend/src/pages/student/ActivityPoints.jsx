@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "../../api/axios";
 import {
-    Plus, ChevronLeft, ChevronRight, Trash2,
+    Plus, ChevronRight, Trash2,
     AlertCircle, FileText, Calendar, Building2,
 } from "lucide-react";
 import { ACTIVITY_STATUS_LABELS } from "../../config/constants";
+import StudentLayout from "./StudentLayout";
 
 const GROUP_COLORS = {
     "I":   "bg-emerald-100 text-emerald-700 border-emerald-200",
@@ -156,89 +157,86 @@ const ActivityPoints = () => {
     }, 0);
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-24 max-w-md mx-auto relative">
-            <header className="bg-violet-600 text-white pt-12 pb-20 px-6 rounded-b-[2.5rem] relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-purple-700 opacity-80" />
-                <div className="relative z-10 flex items-center gap-4 mb-6">
-                    <button onClick={() => navigate("/student")} className="bg-white/20 backdrop-blur-md p-2 rounded-xl hover:bg-white/30 transition-colors">
-                        <ChevronLeft className="h-5 w-5 text-white" />
-                    </button>
-                    <div className="flex-1">
-                        <p className="text-violet-200 text-xs font-medium uppercase tracking-wider">KTU 2024 Scheme</p>
-                        <h1 className="text-2xl font-bold">Activity Points</h1>
-                    </div>
-                    <div className="bg-white rounded-2xl px-4 py-2 text-center shadow-sm">
-                        <p className="text-violet-600 text-xs font-bold uppercase">Total</p>
-                        <p className="text-violet-700 font-black text-xl leading-none">{totalPoints}</p>
-                    </div>
-                </div>
-                <div className="relative z-10 flex gap-2 flex-wrap">
-                    {["I","II","III"].map(g => (
-                        <div key={g} className="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2 text-center min-w-[80px]">
-                            <p className="text-white/70 text-xs font-medium">Group {g}</p>
-                            <p className="text-white font-bold text-lg">{groupCounts[g] || 0}</p>
-                            <p className="text-white/60 text-xs">activities</p>
+        <StudentLayout title="Activity Points">
+            <div className="space-y-6">
+                {/* Summary Header Card */}
+                <div className="bg-white border border-[#d0d3d9] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p className="text-xs font-semibold text-[#616161] uppercase tracking-wider">KTU 2024 Scheme</p>
+                        <h2 className="text-xl font-bold text-black mt-0.5">Activity Points Overview</h2>
+                        <div className="flex gap-3 mt-3 flex-wrap">
+                            {["I", "II", "III"].map(g => (
+                                <div key={g} className="bg-[#f9fafb] border border-[#d0d3d9] rounded-[8px] px-3 py-1.5 text-xs">
+                                    <span className="text-[#616161] font-medium">Group {g}: </span>
+                                    <span className="text-black font-bold">{groupCounts[g] || 0}</span>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </header>
-
-            <div className="px-4 -mt-6 relative z-10 space-y-3">
-                {loading && (
-                    <div className="space-y-3 pt-2">
-                        {[1,2,3].map(i => (
-                            <div key={i} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm animate-pulse">
-                                <div className="flex gap-2 mb-3"><div className="h-5 w-16 bg-gray-100 rounded-full"/><div className="h-5 w-20 bg-gray-100 rounded-full"/></div>
-                                <div className="h-5 w-3/4 bg-gray-100 rounded mb-2"/><div className="h-4 w-1/2 bg-gray-50 rounded"/>
-                            </div>
-                        ))}
                     </div>
-                )}
-                {error && (
-                    <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 text-red-700 mt-2">
-                        <AlertCircle className="h-5 w-5 shrink-0"/>
-                        <span className="text-sm font-medium">{error}</span>
-                    </div>
-                )}
-                {!loading && !error && activities.length === 0 && (
-                    <div className="text-center py-16">
-                        <div className="h-20 w-20 bg-violet-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
-                            <FileText className="h-10 w-10 text-violet-300"/>
+                    <div className="flex items-center gap-4 self-start sm:self-center">
+                        <div className="bg-[#f9fafb] border border-[#d0d3d9] rounded-xl px-5 py-3 text-center">
+                            <p className="text-[#616161] text-xs font-semibold uppercase">Total Points</p>
+                            <p className="text-black font-black text-2xl leading-tight">{totalPoints}</p>
                         </div>
-                        <h3 className="font-bold text-gray-700 text-lg mb-1">No activities yet</h3>
-                        <p className="text-gray-400 text-sm mb-6">Add your first KTU activity to get started.</p>
-                        <button onClick={() => navigate("/student/activity-points/add")} className="bg-violet-600 text-white px-6 py-3 rounded-2xl font-semibold hover:bg-violet-700 transition-colors inline-flex items-center gap-2">
-                            <Plus className="h-5 w-5"/>Add Activity
+                        <button
+                            onClick={() => navigate("/student/activity-points/add")}
+                            className="bg-black text-white px-4 py-3 rounded-[8px] text-sm font-semibold hover:bg-gray-800 transition-colors inline-flex items-center gap-2"
+                        >
+                            <Plus className="h-4 w-4" />
+                            <span>Add Activity</span>
                         </button>
                     </div>
-                )}
-                {!loading && activities.length > 0 && (
-                    <div className="pt-2 space-y-3">
-                        {activities.map(activity => (
-                            <ActivityCard
-                                key={activity._id}
-                                activity={activity}
-                                onClick={(id) => navigate(`/student/activity-points/${id}`)}
-                                onDelete={(a) => setToDelete(a)}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
+                </div>
 
-            {!loading && (
-                <button
-                    onClick={() => navigate("/student/activity-points/add")}
-                    className="fixed bottom-6 right-4 h-14 w-14 bg-violet-600 text-white rounded-2xl shadow-lg shadow-violet-400/40 flex items-center justify-center hover:bg-violet-700 active:scale-95 transition-all z-20"
-                >
-                    <Plus className="h-7 w-7"/>
-                </button>
-            )}
+                {/* Activity List */}
+                <div className="space-y-3">
+                    {loading && (
+                        <div className="space-y-3">
+                            {[1,2,3].map(i => (
+                                <div key={i} className="bg-white rounded-xl p-4 border border-[#d0d3d9] animate-pulse">
+                                    <div className="flex gap-2 mb-3"><div className="h-5 w-16 bg-gray-100 rounded-full"/><div className="h-5 w-20 bg-gray-100 rounded-full"/></div>
+                                    <div className="h-5 w-3/4 bg-gray-100 rounded mb-2"/><div className="h-4 w-1/2 bg-gray-50 rounded"/>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3 text-red-700">
+                            <AlertCircle className="h-5 w-5 shrink-0"/>
+                            <span className="text-sm font-medium">{error}</span>
+                        </div>
+                    )}
+                    {!loading && !error && activities.length === 0 && (
+                        <div className="bg-white border border-[#d0d3d9] rounded-xl text-center py-14 px-6">
+                            <div className="h-16 w-16 bg-gray-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                                <FileText className="h-8 w-8 text-[#616161]"/>
+                            </div>
+                            <h3 className="font-bold text-black text-lg mb-1">No activities yet</h3>
+                            <p className="text-[#616161] text-sm mb-6">Add your first KTU activity to get started.</p>
+                            <button onClick={() => navigate("/student/activity-points/add")} className="bg-black text-white px-5 py-2.5 rounded-[8px] text-sm font-semibold hover:bg-gray-800 transition-colors inline-flex items-center gap-2">
+                                <Plus className="h-4 w-4"/>Add Activity
+                            </button>
+                        </div>
+                    )}
+                    {!loading && activities.length > 0 && (
+                        <div className="space-y-3">
+                            {activities.map(activity => (
+                                <ActivityCard
+                                    key={activity._id}
+                                    activity={activity}
+                                    onClick={(id) => navigate(`/student/activity-points/${id}`)}
+                                    onDelete={(a) => setToDelete(a)}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
 
             {toDelete && (
                 <DeleteModal activity={toDelete} onConfirm={handleDelete} onCancel={() => setToDelete(null)} loading={deleting}/>
             )}
-        </div>
+        </StudentLayout>
     );
 };
 

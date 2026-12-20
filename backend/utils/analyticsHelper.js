@@ -32,13 +32,13 @@ function filterRegularStudents(results) {
  * @param {Array} regularResults - Already filtered result documents
  * @returns {Array} Top 10 performers with name, registerNumber, sgpa
  */
-function calculateTopPerformers(regularResults) {
+function calculateTopPerformers(regularResults, nameMap = null) {
     return [...regularResults]
         .filter(r => r.sgpa > 0)
         .sort((a, b) => b.sgpa - a.sgpa)
         .slice(0, 10)
         .map(r => ({
-            name: r.student?.name || r.registerId,
+            name: r.student?.name || nameMap?.get((r.registerId || '').toUpperCase()) || r.registerId,
             registerNumber: r.registerId,
             sgpa: r.sgpa
         }));

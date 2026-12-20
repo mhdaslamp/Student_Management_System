@@ -13,28 +13,28 @@ import ActivityApproval from './ActivityApproval';
 import samsLogoSmall from '../../assets/SAMS LOGO SMALL.svg';
 
 const NAV_ITEMS = [
-    { id: 'manage-batches',   label: 'My Batches',        icon: Users,       hideFor: ['principal'] },
-    { id: 'university-results', label: 'KTU Results',     icon: FileText },
-    { id: 'internal-results', label: 'Internal Results',  icon: BarChart2,   hideFor: ['principal'] },
-    { id: 'activity-approval', label: 'Activity Points',  icon: Award,       hideFor: ['principal'] },
-    { id: 'requests',         label: 'Requests',           icon: CheckSquare, hideFor: ['principal'] },
+    { id: 'manage-batches', label: 'My Batches', icon: Users, hideFor: ['principal'] },
+    { id: 'university-results', label: 'KTU Results', icon: FileText },
+    // { id: 'internal-results', label: 'Internal Results',  icon: BarChart2,   hideFor: ['principal'] },
+    { id: 'activity-approval', label: 'Activity Points', icon: Award, hideFor: ['principal'] },
+    // { id: 'requests',         label: 'Requests',           icon: CheckSquare, hideFor: ['principal'] },
 ];
 
 const PAGE_TITLES = {
-    'manage-batches':    'My Batches',
-    'university-results':'KTU Results',
-    'internal-results':  'Internal Results',
+    'manage-batches': 'My Batches',
+    'university-results': 'KTU Results',
+    'internal-results': 'Internal Results',
     'activity-approval': 'Activity Points',
-    'requests':          'Pending Requests',
+    'requests': 'Pending Requests',
 };
 
 const TeacherDashboard = () => {
     const { user, logout } = useAuth();
     const isPrincipal = user?.role === 'principal';
-    const isTeacher   = user?.role === 'teacher' || user?.role === 'hod';
+    const isTeacher = user?.role === 'teacher' || user?.role === 'hod';
 
-    const [activeTab, setActiveTab]   = useState(isPrincipal ? 'university-results' : 'manage-batches');
-    const [batches,   setBatches]     = useState([]);
+    const [activeTab, setActiveTab] = useState(isPrincipal ? 'university-results' : 'manage-batches');
+    const [batches, setBatches] = useState([]);
 
     const fetchBatches = async () => {
         try {
@@ -49,12 +49,12 @@ const TeacherDashboard = () => {
 
     const renderContent = () => {
         switch (activeTab) {
-            case 'manage-batches':    return <ManageBatches batches={batches} fetchBatches={fetchBatches} isTeacher={isTeacher} />;
-            case 'university-results':return <TeacherResults batches={batches} />;
+            case 'manage-batches': return <ManageBatches batches={batches} fetchBatches={fetchBatches} isTeacher={isTeacher} />;
+            case 'university-results': return <TeacherResults batches={batches} />;
             case 'activity-approval': return <ActivityApproval batches={batches} />;
-            case 'requests':          return <PendingRequests />;
-            case 'internal-results':  return <TeacherInternalResults batches={batches} />;
-            default:                  return <ManageBatches batches={batches} fetchBatches={fetchBatches} isTeacher={isTeacher} />;
+            // case 'requests':          return <PendingRequests />;
+            // case 'internal-results':  return <TeacherInternalResults batches={batches} />;
+            default: return <ManageBatches batches={batches} fetchBatches={fetchBatches} isTeacher={isTeacher} />;
         }
     };
 
@@ -90,11 +90,10 @@ const TeacherDashboard = () => {
                         <button
                             key={item.id}
                             onClick={() => setActiveTab(item.id)}
-                            className={`flex items-center gap-3 px-4 py-3 rounded-[8px] text-sm transition-colors w-full text-left ${
-                                activeTab === item.id
+                            className={`flex items-center gap-3 px-4 py-3 rounded-[8px] text-sm transition-colors w-full text-left ${activeTab === item.id
                                     ? 'bg-black text-white font-semibold'
                                     : 'text-[#616161] font-medium hover:bg-gray-100'
-                            }`}
+                                }`}
                         >
                             <item.icon size={18} className="shrink-0" />
                             <span>{item.label}</span>
@@ -154,9 +153,9 @@ const TeacherDashboard = () => {
                 {/* Floating Bottom Nav (Mobile Only) */}
                 <div className="fixed bottom-6 left-1/2 -translate-x-1/2 md:hidden z-50">
                     <div className="bg-[#2c2c2c] rounded-full p-1.5 flex items-center gap-1 shadow-2xl border border-[#3c3c3c]">
-                        {visibleNav.map((item) => 
+                        {visibleNav.map((item) =>
                             activeTab === item.id ? (
-                                <button 
+                                <button
                                     key={item.id}
                                     className="bg-black text-white h-[51px] px-5 rounded-[56px] flex items-center gap-2 font-medium text-[13px] transition-all shadow-sm"
                                 >
@@ -164,9 +163,9 @@ const TeacherDashboard = () => {
                                     <span className="whitespace-nowrap">{item.label.split(' ')[0]}</span>
                                 </button>
                             ) : (
-                                <button 
+                                <button
                                     key={item.id}
-                                    onClick={() => setActiveTab(item.id)} 
+                                    onClick={() => setActiveTab(item.id)}
                                     className="bg-white text-black size-[51px] rounded-[56px] flex items-center justify-center transition-all hover:bg-gray-100 shadow-sm shrink-0"
                                 >
                                     <item.icon size={20} />

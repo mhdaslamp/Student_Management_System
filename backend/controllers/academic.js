@@ -10,6 +10,26 @@ const {
     calculateDeptBreakdown
 } = require('../utils/analyticsHelper');
 
+// Lookup student names from User by registerId for results where r.student is unlinked
+async function buildStudentNameMap(results) {
+    const missingRegIds = [...new Set(
+        results
+            .filter(r => !r.student?.name && r.registerId)
+            .map(r => r.registerId.trim().toUpperCase())
+    )];
+    const nameMap = new Map();
+    if (!missingRegIds.length) return nameMap;
+    const users = await User.find({ registerId: { $in: missingRegIds } })
+        .select('registerId name')
+        .lean();
+    users.forEach(u => {
+        if (u.registerId && u.name) {
+            nameMap.set(u.registerId.trim().toUpperCase(), u.name);
+        }
+    });
+    return nameMap;
+}
+
 // --- Results ---
 exports.addResult = async (req, res, next) => {
     try {
@@ -258,6 +278,8 @@ exports.downloadBatchResult = async (req, res, next) => {
             return res.status(404).send('No results found for this batch and title.');
         }
 
+        const nameMap = await buildStudentNameMap(results);
+
         const rawStudents = results.map(r => {
             const regId = (r.registerId || r.student?.registerId || '').trim();
             // Extract dept from registerId safely using regex (handles LPKD, IDK, etc.)
@@ -268,7 +290,7 @@ exports.downloadBatchResult = async (req, res, next) => {
             const isPass = !r.subjects.some(sub => failedGrades.includes(sub.grade));
             return {
                 registerId: regId,
-                name: r.student?.name,
+                name: r.student?.name || nameMap.get(regId.toUpperCase()),
                 dept,
                 sgpa: r.sgpa,
                 totalCredits: r.totalCredits,
@@ -311,6 +333,7 @@ exports.downloadResultExcelGlobal = async (req, res, next) => {
             return res.status(404).send('No results found for this exam.');
         }
 
+        const nameMapGlobal = await buildStudentNameMap(results);
         const rawStudents = results.map(r => {
             const regId = (r.registerId || r.student?.registerId || '').trim();
             // Extract dept from registerId safely using regex (handles LPKD, IDK, etc.)
@@ -322,7 +345,7 @@ exports.downloadResultExcelGlobal = async (req, res, next) => {
             const isPass = !r.subjects.some(sub => failedGrades.includes(sub.grade));
             return {
                 registerId: regId,
-                name: r.student?.name,
+                name: r.student?.name || nameMapGlobal.get(regId.toUpperCase()),
                 dept,
                 sgpa: r.sgpa,
                 totalCredits: r.totalCredits,
@@ -569,7 +592,8 @@ exports.getBatchResultAnalysis = async (req, res, next) => {
         if (!results.length) return res.json(null);
 
         const regularResults = filterRegularStudents(results);
-        const topPerformers = calculateTopPerformers(regularResults);
+        const nameMap = await buildStudentNameMap(regularResults);
+        const topPerformers = calculateTopPerformers(regularResults, nameMap);
         const { passed, failed, subjectStats } = calculatePassFailStats(regularResults);
 
         res.json({
@@ -602,7 +626,8 @@ exports.getCollegeResultAnalysis = async (req, res, next) => {
         if (!results.length) return res.json(null);
 
         const regularResults = filterRegularStudents(results);
-        const topPerformers = calculateTopPerformers(regularResults);
+        const nameMap = await buildStudentNameMap(regularResults);
+        const topPerformers = calculateTopPerformers(regularResults, nameMap);
         const { passed, failed, subjectStats } = calculatePassFailStats(regularResults);
 
         // Build per-student fail map for dept breakdown
@@ -683,7 +708,8 @@ exports.getDepartmentResultAnalysis = async (req, res, next) => {
         if (!results.length) return res.json(null);
 
         const regularResults = filterRegularStudents(results);
-        const topPerformers = calculateTopPerformers(regularResults);
+        const nameMap = await buildStudentNameMap(regularResults);
+        const topPerformers = calculateTopPerformers(regularResults, nameMap);
         const { passed, failed, subjectStats } = calculatePassFailStats(regularResults);
 
         res.json({

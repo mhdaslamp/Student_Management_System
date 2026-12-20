@@ -6,12 +6,7 @@ import {
     Calendar, Building2, Star, Award, BarChart2, AlertCircle,
 } from "lucide-react";
 import { ACTIVITY_STATUS_LABELS, ACTIVITY_GROUP_LABELS } from "../../config/constants";
-
-const GROUP_COLORS = {
-    "I":   "from-emerald-500 to-teal-600",
-    "II":  "from-blue-500 to-indigo-600",
-    "III": "from-purple-500 to-violet-600",
-};
+import StudentLayout from "./StudentLayout";
 
 const DetailRow = ({ label, value, icon: Icon }) => {
     if (!value) return null;
@@ -89,24 +84,27 @@ const ActivityDetail = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="animate-spin h-8 w-8 border-4 border-violet-500 border-t-transparent rounded-full"/>
-            </div>
+            <StudentLayout title="Activity Details">
+                <div className="flex items-center justify-center py-20">
+                    <div className="animate-spin h-8 w-8 border-4 border-black border-t-transparent rounded-full" />
+                </div>
+            </StudentLayout>
         );
     }
 
     if (error && !activity) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-4 p-6">
-                <AlertCircle className="h-12 w-12 text-red-400"/>
-                <p className="text-gray-600 font-medium">{error}</p>
-                <button onClick={() => navigate(-1)} className="text-violet-600 font-semibold">Go Back</button>
-            </div>
+            <StudentLayout title="Activity Details">
+                <div className="flex flex-col items-center justify-center gap-4 py-20">
+                    <AlertCircle className="h-12 w-12 text-red-400" />
+                    <p className="text-gray-600 font-medium">{error}</p>
+                    <button onClick={() => navigate(-1)} className="text-black font-semibold underline">Go Back</button>
+                </div>
+            </StudentLayout>
         );
     }
 
     const statusMeta = ACTIVITY_STATUS_LABELS[activity.status] || { label: activity.status, color: "bg-gray-100 text-gray-600" };
-    const gradientCls = GROUP_COLORS[activity.activityGroup] || "from-violet-500 to-purple-600";
     const canEdit = ["DRAFT","SUBMITTED"].includes(activity.status);
     const evidenceUrl = `/api/activity-points/${id}/evidence`;
 
@@ -117,55 +115,56 @@ const ActivityDetail = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-10 max-w-md mx-auto">
-            {/* Hero header */}
-            <div className={`bg-gradient-to-br ${gradientCls} pt-12 pb-16 px-6 relative overflow-hidden`}>
-                <div className="absolute inset-0 bg-black/10"/>
-                <div className="relative z-10 flex items-center justify-between mb-6">
-                    <button onClick={() => navigate(-1)} className="bg-white/20 backdrop-blur-md p-2 rounded-xl hover:bg-white/30 transition-colors">
-                        <ChevronLeft className="h-5 w-5 text-white"/>
+        <StudentLayout title="Activity Details">
+            <div className="max-w-2xl space-y-4">
+                {/* Back & Actions */}
+                <div className="flex items-center justify-between mb-2">
+                    <button onClick={() => navigate(-1)} className="p-2 rounded-[8px] bg-white border border-[#d0d3d9] hover:bg-gray-100 transition-colors">
+                        <ChevronLeft className="h-5 w-5 text-black" />
                     </button>
                     <div className="flex gap-2">
                         {canEdit && (
                             <button
                                 onClick={() => navigate(`/student/activity-points/${id}/edit`)}
-                                className="bg-white/20 backdrop-blur-md px-4 py-2 rounded-xl hover:bg-white/30 transition-colors flex items-center gap-2"
+                                className="px-4 py-2 rounded-[8px] bg-white border border-[#d0d3d9] hover:border-black transition-colors flex items-center gap-2 text-sm font-semibold text-black"
                             >
-                                <Edit2 className="h-4 w-4 text-white"/>
-                                <span className="text-white text-sm font-semibold">Edit</span>
+                                <Edit2 className="h-4 w-4" />
+                                <span>Edit</span>
                             </button>
                         )}
                         {canEdit && (
-                            <button onClick={() => setShowDelete(true)} className="bg-white/20 backdrop-blur-md p-2 rounded-xl hover:bg-red-400/40 transition-colors">
-                                <Trash2 className="h-4 w-4 text-white"/>
+                            <button
+                                onClick={() => setShowDelete(true)}
+                                className="p-2 rounded-[8px] bg-white border border-[#d0d3d9] hover:border-red-500 hover:text-red-600 transition-colors text-gray-600"
+                            >
+                                <Trash2 className="h-4 w-4" />
                             </button>
                         )}
                     </div>
                 </div>
-                <div className="relative z-10">
-                    <div className="flex items-center gap-2 mb-3">
-                        <span className="bg-white/25 text-white text-xs font-bold px-3 py-1 rounded-full">
+
+                {/* Header Card */}
+                <div className="bg-black text-white rounded-xl p-6">
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                        <span className="bg-white/15 text-white text-xs font-bold px-3 py-1 rounded-full">
                             Group {activity.activityGroup} · Rule {activity.ktuRuleId}
                         </span>
                         <span className={`text-xs font-bold px-3 py-1 rounded-full ${statusMeta.color}`}>
                             {statusMeta.label}
                         </span>
                     </div>
-                    <h1 className="text-white font-bold text-xl leading-snug mb-1">{activity.activityName}</h1>
-                    <p className="text-white/70 text-sm">{activity.activityLabel}</p>
+                    <h1 className="text-white font-bold text-lg sm:text-xl leading-snug mb-1">{activity.activityName}</h1>
+                    <p className="text-gray-300 text-xs sm:text-sm">{activity.activityLabel}</p>
                 </div>
-            </div>
 
-            {/* Cards */}
-            <div className="px-4 -mt-8 space-y-4 relative z-10">
                 {/* Group badge */}
-                <div className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-xl p-4 border border-[#d0d3d9]">
                     <p className="text-xs text-gray-400 font-medium mb-1">Activity Group</p>
                     <p className="text-sm font-bold text-gray-800">{ACTIVITY_GROUP_LABELS[activity.activityGroup]}</p>
                 </div>
 
                 {/* Core details */}
-                <div className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-xl p-5 border border-[#d0d3d9]">
                     <h2 className="font-bold text-gray-700 text-sm mb-2">Details</h2>
                     <DetailRow label="Semester" value={activity.semester} icon={Star}/>
                     <DetailRow label="Date" value={dateText()} icon={Calendar}/>
@@ -174,7 +173,7 @@ const ActivityDetail = () => {
 
                 {/* Conditional result fields */}
                 {(activity.eventLevel || activity.achievementType || activity.stageOrPhase || activity.scoreOrRank) && (
-                    <div className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+                    <div className="bg-white rounded-xl p-5 border border-[#d0d3d9]">
                         <h2 className="font-bold text-gray-700 text-sm mb-2">Result & Achievement</h2>
                         <DetailRow label="Event Level" value={activity.eventLevel} icon={BarChart2}/>
                         <DetailRow label="Achievement" value={activity.achievementType} icon={Award}/>
@@ -185,38 +184,38 @@ const ActivityDetail = () => {
 
                 {/* Notes */}
                 {activity.otherDescription && (
-                    <div className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+                    <div className="bg-white rounded-xl p-5 border border-[#d0d3d9]">
                         <h2 className="font-bold text-gray-700 text-sm mb-2">Additional Notes</h2>
                         <p className="text-sm text-gray-600 leading-relaxed">{activity.otherDescription}</p>
                     </div>
                 )}
 
                 {/* Evidence */}
-                <div className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-xl p-5 border border-[#d0d3d9]">
                     <h2 className="font-bold text-gray-700 text-sm mb-3">Supporting Evidence</h2>
                     <a
                         href={evidenceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-3 bg-violet-50 border border-violet-200 rounded-2xl p-3 hover:bg-violet-100 transition-colors"
+                        className="flex items-center gap-3 bg-gray-50 border border-[#d0d3d9] rounded-xl p-3 hover:border-black transition-colors"
                     >
-                        <div className="h-10 w-10 bg-violet-100 rounded-xl flex items-center justify-center shrink-0">
-                            <FileText className="h-5 w-5 text-violet-500"/>
+                        <div className="h-10 w-10 bg-white border border-[#d0d3d9] rounded-[8px] flex items-center justify-center shrink-0">
+                            <FileText className="h-5 w-5 text-black"/>
                         </div>
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-violet-700">View Evidence File</p>
-                            <p className="text-xs text-violet-400 truncate">{activity.evidence?.originalName || "Evidence file"}</p>
+                            <p className="text-sm font-semibold text-black">View Evidence File</p>
+                            <p className="text-xs text-gray-500 truncate">{activity.evidence?.originalName || "Evidence file"}</p>
                         </div>
-                        <ExternalLink className="h-4 w-4 text-violet-400 shrink-0"/>
+                        <ExternalLink className="h-4 w-4 text-gray-500 shrink-0"/>
                     </a>
                 </div>
 
                 {/* Status/Points/Notes Info */}
                 {(activity.awardedPoints !== undefined || activity.calculatedPoints !== undefined || activity.verificationNote || activity.status === 'REJECTED') && (
-                    <div className={`rounded-3xl p-5 shadow-sm border ${
+                    <div className={`rounded-xl p-5 border ${
                         activity.status === 'REJECTED' ? 'bg-red-50 border-red-200' :
                         activity.status === 'VERIFIED' ? 'bg-emerald-50 border-emerald-200' :
-                        'bg-white border-gray-100'
+                        'bg-white border-[#d0d3d9]'
                     }`}>
                         <h2 className={`font-bold text-sm mb-3 flex items-center gap-2 ${
                             activity.status === 'REJECTED' ? 'text-red-700' :
@@ -269,7 +268,7 @@ const ActivityDetail = () => {
                     loading={deleting}
                 />
             )}
-        </div>
+        </StudentLayout>
     );
 };
 
